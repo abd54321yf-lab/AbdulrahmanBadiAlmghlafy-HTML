@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Stepper Progress</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #ffeb3b; /* خلفية صفراء مثل الصورة */
+      flex-direction: column;
+    }
+
+    .progress-container {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      width: 400px;
+      margin-bottom: 30px;
+    }
+
+    .progress-container::before {
+      content: '';
+      background: #d3d3d3;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      height: 4px;
+      width: 100%;
+      z-index: -1;
+    }
+
+    .progress {
+      background: #673ab7; /* البنفسجي */
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      height: 4px;
+      width: 0%;
+      z-index: -1;
+      transition: 0.4s ease;
+    }
+
+    .circle {
+      width: 30px;
+      height: 30px;
+      background: #fff;
+      border-radius: 50%;
+      border: 3px solid #d3d3d3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.4s ease;
+    }
+
+    .circle.active {
+      border-color: #673ab7;
+    }
+
+    .btns {
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      border: none;
+      background: #d3d3d3;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      background: #eee;
+      color: #999;
+    }
+
+    #next {
+      background: #673ab7;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-container" id="progress-container">
+    <div class="progress" id="progress"></div>
+    <div class="circle active">✔</div>
+    <div class="circle">✖</div>
+    <div class="circle">✖</div>
+    <div class="circle">✖</div>
+  </div>
+
+  <div class="btns">
+    <button id="prev" disabled>⬅</button>
+    <button id="next">➡</button>
+  </div>
+
+  <script>
+    const progress = document.getElementById('progress');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const circles = document.querySelectorAll('.circle');
+
+    let currentActive = 1;
+
+    next.addEventListener('click', () => {
+      currentActive++;
+      if (currentActive > circles.length) {
+        currentActive = circles.length;
+      }
+      update();
+    });
+
+    prev.addEventListener('click', () => {
+      currentActive--;
+      if (currentActive < 1) {
+        currentActive = 1;
+      }
+      update();
+    });
+
+    function update() {
+      circles.forEach((circle, idx) => {
+        if (idx < currentActive) {
+          circle.classList.add('active');
+          circle.textContent = '✔';
+        } else {
+          circle.classList.remove('active');
+          circle.textContent = '✖';
+        }
+      });
+
+      const actives = document.querySelectorAll('.active');
+      progress.style.width =
+        ((actives.length - 1) / (circles.length - 1)) * 100 + '%';
+
+      if (currentActive === 1) {
+        prev.disabled = true;
+      } else if (currentActive === circles.length) {
+        next.disabled = true;
+      } else {
+        prev.disabled = false;
+        next.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
